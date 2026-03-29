@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Emotia</title>
+</head>
+<body>
+
+<h2>Emotia Teste</h2>
+
+<input id="input" placeholder="Digite mensagem">
+<button onclick="salvar()">Salvar</button>
+
+<p id="msg">Carregando...</p>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyAOCC10NROBMwHnfYYVzKUPZa9dSBP0WKM",
+authDomain: "emotia-canais.firebaseapp.com",
+projectId: "emotia-canais",
+storageBucket: "emotia-canais.firebasestorage.app",
+messagingSenderId: "228220403476",
+appId: "1:228220403476:web:f0866fb90f9f83919e4c01"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const ref = doc(db, "empresas", "empresa_001");
+
+async function load(){
+ const snap = await getDoc(ref);
+ if(snap.exists()){
+   document.getElementById("msg").innerText = snap.data().mensagem.texto;
+ } else {
+   await setDoc(ref, {mensagem:{texto:"Mensagem inicial"}});
+   load();
+ }
+}
+
+window.salvar = async function(){
+ const v = document.getElementById("input").value;
+ await setDoc(ref, {mensagem:{texto:v}}, {merge:true});
+ load();
+}
+
+load();
+</script>
+
+</body>
+</html>
